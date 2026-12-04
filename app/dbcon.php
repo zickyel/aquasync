@@ -4,9 +4,9 @@ if (!headers_sent()) {
 }
 
 $hostname = "localhost";
-$username = "root";
-$password = "";
-$dbname   = "aquasync";
+$username = "u944039679_usr_rBKOCyoR";
+$password = "Aquatic2026";
+$dbname   = "u944039679_db_rBKOCyoR";
 
 
 $conn = new mysqli($hostname, $username, $password, $dbname);

@@ -64,9 +64,15 @@
                                     <input type="text" class="form-control" id="profUsername" value="<?= $admin_username ?>" required>
                                 </div>
 
-                                <div class="mb-4">
-                                    <label class="form-label small fw-bold">Update Password (leave blank to keep current)</label>
-                                    <input type="password" class="form-control" id="profPassword" placeholder="••••••••">
+                                <div class="row g-2 mb-4">
+                                    <div class="col-12 col-sm-6">
+                                        <label for="profCurrentPassword" class="form-label small fw-bold">Current Password</label>
+                                        <input type="password" class="form-control" id="profCurrentPassword" placeholder="••••••••" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" style="background-color: #ffffff;">
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label for="profPassword" class="form-label small fw-bold">New Password</label>
+                                        <input type="password" class="form-control" id="profPassword" placeholder="••••••••" autocomplete="new-password">
+                                    </div>
                                 </div>
 
                                 <button type="submit" class="btn-modern-primary w-100 justify-content-center">

@@ -6,8 +6,8 @@
 // ==========================================
 // 1. HARDCODED WIFI CREDENTIALS (ESP32 Station)
 // ==========================================
-const char* WIFI_SSID = "cappuccino 2.4G";
-const char* WIFI_PASS = "bituinngmindanao";
+const char* WIFI_SSID = "Room 10 Free Wifi";
+const char* WIFI_PASS = "23254260";
 
 // Default Fallback Thresholds (Overridden by Database settings)
 const int DEFAULT_MIN_THRESHOLD = 25;  // Fallback default: 25%
@@ -19,8 +19,8 @@ int maxThreshold  = DEFAULT_MAX_THRESHOLD;  // Turn OFF pump ONLY when reaching 
 // ==========================================
 // 2. SERVER ENDPOINT URLS
 // ==========================================
-const char* SENSOR_API_URL   = "https://bullring-retold-reformer.ngrok-free.dev/aquasync/api/sensor_to_database_api.php";
-const char* SETTINGS_API_URL = "https://bullring-retold-reformer.ngrok-free.dev/aquasync/api/fetch_from_database_api.php?type=settings";
+const char* SENSOR_API_URL   = "https://aquasync.online/app/api/sensor_to_database_api.php";
+const char* SETTINGS_API_URL = "https://aquasync.online/app/api/fetch_from_database_api.php?type=settings";
 
 // ==========================================
 // 3. HARDWARE PINS & MOSFET (IRLB8721)
@@ -210,7 +210,6 @@ void fetchConfigFromPHP() {
   }
 
   http.setTimeout(8000);
-  http.addHeader("ngrok-skip-browser-warning", "true");
   http.addHeader("User-Agent", "ESP32-AquaSync");
 
   int httpCode = http.GET();
@@ -257,7 +256,6 @@ void sendTelemetryToPHP(int currentLevel) {
 
   http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("ngrok-skip-browser-warning", "true");
   http.addHeader("User-Agent", "ESP32-AquaSync");
 
   // Determine pump action and short concise description for water_levels table

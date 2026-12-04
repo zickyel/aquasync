@@ -333,12 +333,13 @@ switch ($action) {
         break;
 
     case 'update_user':
-        $user_id    = (int)($input['user_id'] ?? 1);
-        $first_name = trim($input['first_name'] ?? '');
-        $last_name  = trim($input['last_name'] ?? '');
-        $email      = trim($input['email'] ?? '');
-        $username   = trim($input['username'] ?? '');
-        $password   = trim($input['password'] ?? '');
+        $user_id          = (int)($input['user_id'] ?? 1);
+        $first_name       = trim($input['first_name'] ?? '');
+        $last_name        = trim($input['last_name'] ?? '');
+        $email            = trim($input['email'] ?? '');
+        $username         = trim($input['username'] ?? '');
+        $current_password = trim($input['current_password'] ?? '');
+        $password         = trim($input['password'] ?? '');
 
         if (!$first_name || !$last_name || !$email || !$username) {
             $response['message'] = 'First name, last name, email, and username are required.';
@@ -351,6 +352,30 @@ switch ($action) {
         }
 
         if ($password !== '') {
+            if ($current_password === '') {
+                $response['message'] = 'Please enter your current password to update your password.';
+                break;
+            }
+
+            $check_stmt = $conn->prepare("SELECT password FROM users WHERE user_id = ? LIMIT 1");
+            if (!$check_stmt) {
+                $response['message'] = 'Unable to verify current password.';
+                break;
+            }
+            $check_stmt->bind_param("i", $user_id);
+            $check_stmt->execute();
+            $check_res = $check_stmt->get_result();
+            $user_row = ($check_res && $check_res->num_rows > 0) ? $check_res->fetch_assoc() : null;
+            $check_stmt->close();
+
+            if (
+                !$user_row
+                || ($current_password !== $user_row['password'] && !password_verify($current_password, $user_row['password']))
+            ) {
+                $response['message'] = 'Current password is incorrect. Password was not updated.';
+                break;
+            }
+
             // Hash updated password securely before storing in database
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $conn->prepare("UPDATE users SET first_name=?, last_name=?, email=?, username=?, password=? WHERE user_id=?");

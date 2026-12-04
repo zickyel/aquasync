@@ -4,15 +4,21 @@ require_once __DIR__ . '/dbcon.php';
 
 // If already logged in, redirect to dashboard
 if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: dashboard.php');
     exit;
 }
 
 $error_message = '';
+$success_message = '';
 
 if (isset($_SESSION['login_error'])) {
     $error_message = $_SESSION['login_error'];
     unset($_SESSION['login_error']);
+}
+
+if (isset($_SESSION['login_success'])) {
+    $success_message = $_SESSION['login_success'];
+    unset($_SESSION['login_success']);
 }
 
 if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -44,17 +50,9 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
                 $stmt->close();
             }
         } else {
-            // Standalone Demo Mode Fallback
-            if (($user_input === 'admin' || $user_input === 'ezekielreyes@gmail.com') && $password_input === 'admin') {
-                $authenticated = true;
-                $user_data = [
-                    'user_id' => 1,
-                    'first_name' => 'Ezekiel',
-                    'last_name' => 'Reyes',
-                    'email' => 'ezekielreyes@gmail.com',
-                    'username' => 'admin'
-                ];
-            }
+            $_SESSION['login_error'] = 'Database connection unavailable. Please try again later.';
+            header('Location: login.php');
+            exit;
         }
 
         if ($authenticated && $user_data) {
@@ -65,7 +63,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
             $_SESSION['name'] = $user_data['first_name'] . ' ' . $user_data['last_name'];
             $_SESSION['email'] = $user_data['email'];
 
-            header('Location: index.php');
+            header('Location: dashboard.php');
             exit;
         } else {
             $_SESSION['login_error'] = 'Invalid username/email or password. Please try again.';
@@ -102,7 +100,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
 
     <!-- TOP-LEFT SYSTEM BRAND LOGO -->
     <header class="pt-4 px-4 px-sm-5 pb-2 d-flex align-items-center">
-        <a href="landing.php" class="brand-header text-decoration-none">
+        <a href="../index.php" class="brand-header text-decoration-none">
             <div class="brand-logo-icon">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
@@ -125,6 +123,15 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
                 </div>
 
                 <!-- Alert messages -->
+                <?php if (!empty($success_message)): ?>
+                    <div class="alert alert-success py-2 px-3 rounded-3 small mb-3 d-flex align-items-center gap-2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span><?= htmlspecialchars($success_message) ?></span>
+                    </div>
+                <?php endif; ?>
                 <?php if (!empty($error_message)): ?>
                     <div class="alert alert-danger py-2 px-3 rounded-3 small mb-3 d-flex align-items-center gap-2">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
@@ -163,6 +170,9 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
                                 Remember me
                             </label>
                         </div>
+                        <a href="forgot_password.php" class="small text-primary text-decoration-none fw-medium">
+                            Forgot password?
+                        </a>
                     </div>
 
                     <button type="submit" class="btn btn-primary login-btn-submit w-100">
